@@ -1111,6 +1111,160 @@
             transition: opacity 0.2s;
         }
         .tooltip:hover::after { opacity: 1; }
+
+        .profile-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            background: var(--gradient-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            overflow: hidden;
+            transition: all var(--transition-fast);
+            box-shadow: var(--glow-primary);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .profile-btn:hover {
+            transform: scale(1.1) rotate(-5deg);
+            box-shadow: 0 0 30px rgba(108, 92, 231, 0.5);
+        }
+        .profile-btn img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        .profile-name-label {
+            font-size: 0.75em;
+            font-weight: 700;
+            color: var(--primary);
+            max-width: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .profile-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .name-prompt-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease;
+        }
+        .name-prompt-box {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border);
+            animation: popIn 0.5s ease;
+        }
+        .name-prompt-box h2 {
+            margin-bottom: 8px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5em;
+        }
+        .name-prompt-box input {
+            width: 100%;
+            margin: 16px 0;
+            text-align: center;
+            font-size: 1.1em;
+            padding: 14px;
+        }
+        .chart-guide {
+            background: var(--surface2);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border-right: 4px solid var(--primary);
+            font-size: 0.85em;
+            color: var(--text2);
+            line-height: 1.7;
+        }
+        .chart-guide strong {
+            color: var(--primary);
+        }
+        .chart-guide .example {
+            margin-top: 6px;
+            padding: 8px 12px;
+            background: var(--surface);
+            border-radius: 8px;
+            font-size: 0.9em;
+            border: 1px dashed var(--border);
+        }
+        .edit-modal-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .edit-modal-grid label {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--text2);
+            margin-bottom: 4px;
+            display: block;
+        }
+        .habit-duration-select {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .duration-chip {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.75em;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            user-select: none;
+            font-family: var(--font);
+        }
+        .duration-chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .duration-chip.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .habit-complete-badge {
+            background: var(--gradient-gold);
+            color: #333;
+            font-size: 0.7em;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+        .archived-habit-card {
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            opacity: 0.85;
+        }
     </style>
 </head>
 <body>
@@ -1123,6 +1277,12 @@
             <button class="btn btn-outline btn-sm" onclick="importDataPrompt()" title="وارد کردن داده‌ها">📥 ورودی</button>
             <button class="btn-icon" onclick="toggleDarkMode()" title="تغییر تم" id="themeToggle">🌓</button>
             <span style="font-weight:700;color:var(--primary);font-size:0.9em;" id="headerDate"></span>
+            <div class="profile-wrapper" onclick="openProfilePanel()" title="پروفایل">
+                <div class="profile-btn" id="profileBtn">
+                    <span id="profileAvatarEmoji">👤</span>
+                </div>
+                <span class="profile-name-label" id="profileNameLabel">بدون نام</span>
+            </div>
         </div>
     </header>
 
@@ -1153,6 +1313,9 @@
                 </div>
                 <div class="card">
                     <div class="card-header"><span class="card-title"><span class="icon">📈</span> نمودار روند بهره‌وری (۷ روز اخیر)</span></div>
+                    <div class="chart-guide">
+                        <strong>این نمودار چیست؟</strong> فقط امتیاز بهره‌وری روزانه (۰ تا ۱۰۰٪) را برای ۷ روز گذشته نمایش می‌دهد. امتیاز بر اساس وظایف، زیرمجموعه‌ها، کارهای غیربرنامه‌ای و عادت‌های فعال محاسبه می‌شود.
+                    </div>
                     <div class="chart-wrapper"><canvas id="lineChart"></canvas></div>
                 </div>
                 <div class="card" id="smartSuggestionCard">
@@ -1192,6 +1355,7 @@
                             <option value="خانه">🏠 خانه</option>
                             <option value="مالی">💰 مالی</option>
                             <option value="اجتماعی">🤝 اجتماعی</option>
+                            <option value="اوقات فراغت">🎮 اوقات فراغت</option>
                         </select>
                         <button class="btn btn-primary" onclick="addTask()">➕ افزودن</button>
                     </div>
@@ -1275,16 +1439,27 @@
                             <option value="شخصی">👤 شخصی</option>
                             <option value="اجتماعی">🤝 اجتماعی</option>
                             <option value="مالی">💰 مالی</option>
+                            <option value="اوقات فراغت">🎮 اوقات فراغت</option>
                         </select>
                         <button class="btn btn-primary" onclick="addHabit()">➕ افزودن عادت</button>
                     </div>
-                    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;">
-                        <span style="font-size:0.8em;color:var(--text2);">نمایش:</span>
-                        <span class="filter-chip active" data-habit-view="7" onclick="setHabitView(7,this)">۷ روز</span>
-                        <span class="filter-chip" data-habit-view="30" onclick="setHabitView(30,this)">۳۰ روز</span>
-                        <span class="filter-chip" data-habit-view="90" onclick="setHabitView(90,this)">۹۰ روز</span>
+                    <div style="margin-top:10px;">
+                        <span style="font-size:0.8em;color:var(--text2);font-weight:600;">چند روزه هستش؟</span>
+                        <div class="habit-duration-select" id="habitDurationSelect">
+                            <span class="duration-chip active" data-days="7" onclick="selectHabitDuration(7,this)">۷ روز</span>
+                            <span class="duration-chip" data-days="14" onclick="selectHabitDuration(14,this)">۱۴ روز</span>
+                            <span class="duration-chip" data-days="30" onclick="selectHabitDuration(30,this)">۳۰ روز</span>
+                            <span class="duration-chip" data-days="45" onclick="selectHabitDuration(45,this)">۴۵ روز</span>
+                            <span class="duration-chip" data-days="60" onclick="selectHabitDuration(60,this)">۶۰ روز</span>
+                            <span class="duration-chip" data-days="90" onclick="selectHabitDuration(90,this)">۹۰ روز</span>
+                            <span class="duration-chip" data-days="360" onclick="selectHabitDuration(360,this)">۳۶۰ روز</span>
+                        </div>
                     </div>
                     <div id="habitList" style="margin-top:16px;"></div>
+                </div>
+                <div class="card" id="archivedHabitsCard" style="display:none;">
+                    <div class="card-header"><span class="card-title"><span class="icon">📦</span> عادت‌های آرشیو شده (تکمیل‌شده)</span></div>
+                    <div id="archivedHabitsList"></div>
                 </div>
             </div>
 
@@ -1332,15 +1507,29 @@
                         <p class="empty-state"><span class="empty-icon">🔍</span>برای جستجو در آرشیو، عبارت مورد نظر را وارد کنید.</p>
                     </div>
                 </div>
+                <div class="card">
+                    <div class="card-header"><span class="card-title"><span class="icon">🏆</span> عادت‌های تکمیل‌شده و آرشیو شده</span></div>
+                    <div id="archiveHabitsList">
+                        <p class="empty-state"><span class="empty-icon">📦</span>هنوز عادت تکمیل‌شده‌ای در آرشیو نیست.</p>
+                    </div>
+                </div>
             </div>
 
             <div class="panel" id="panel-stats">
                 <div class="card">
                     <div class="card-header"><span class="card-title"><span class="icon">📈</span> آمار پیشرفته و تحلیل</span></div>
+                    <div class="chart-guide">
+                        <strong>این نمودار چیست؟</strong> توزیع تعداد وظایف بر اساس دسته‌بندی‌شان را نشان می‌دهد (کار، شخصی، سلامتی، تحصیل، اوقات فراغت و ...).<br>
+                        <div class="example">مثال: اگر ۵ وظیفه کاری و ۳ وظیفه شخصی داشته باشی، دایره بزرگ‌تر مربوط به «کار» خواهد بود. با کلیک روی هر بخش در راهنمای پایین می‌توانی آن دسته را مخفی کنی.</div>
+                    </div>
                     <div class="chart-wrapper"><canvas id="categoryChart"></canvas></div>
                 </div>
                 <div class="card">
                     <div class="card-header"><span class="card-title"><span class="icon">📊</span> توزیع ساعتی بهره‌وری</span></div>
+                    <div class="chart-guide">
+                        <strong>این نمودار چیست؟</strong> نشان می‌دهد در کدام ساعت‌های روز بیشترین فعالیت و تیک‌زدن وظیفه‌ها را داشته‌ای. هر بار که وظیفه‌ای را کامل کنی یا زیرمجموعه‌ای را تیک بزنی، شمارش آن ساعت افزایش می‌یابد.<br>
+                        <div class="example">مثال: اگر ساعت ۱۰ صبح سه وظیفه را کامل کرده باشی و ساعت ۱۶ یک زیرمجموعه را تیک زده باشی، ستون ساعت ۱۰ بلندتر از ساعت ۱۶ خواهد بود. این کمک می‌کند ساعت طلایی بهره‌وریت را پیدا کنی.</div>
+                    </div>
                     <div class="chart-wrapper"><canvas id="hourlyChart"></canvas></div>
                 </div>
                 <div class="card" id="moodCard">
@@ -1390,6 +1579,7 @@
                 tasks: [],
                 unplannedTasks: [],
                 habits: [],
+                archivedHabits: [],
                 dailyLog: {},
                 pomodoroSessionsToday: 0,
                 currentPomodoroSeconds: 25 * 60,
@@ -1401,6 +1591,8 @@
                 brainDumps: {},
                 taskFilter: 'all',
                 habitViewDays: 7,
+                userName: '',
+                selectedHabitDuration: 7,
             };
 
             function loadData() {
@@ -1422,6 +1614,9 @@
                         if (!appData.taskFilter) appData.taskFilter = 'all';
                         if (!appData.habitViewDays) appData.habitViewDays = 7;
                         if (!appData.pomodoroTotalSeconds) appData.pomodoroTotalSeconds = 25 * 60;
+                        if (!appData.archivedHabits) appData.archivedHabits = [];
+                        if (appData.userName === undefined || appData.userName === null) appData.userName = '';
+                        if (!appData.selectedHabitDuration) appData.selectedHabitDuration = 7;
                     } catch (e) {
                         console.warn('Data load failed, using defaults.');
                     }
@@ -1442,6 +1637,13 @@
                 if (!appData.dailyLog[today].hourProductivity) appData.dailyLog[today].hourProductivity = {};
                 if (!appData.brainDumps) appData.brainDumps = {};
                 if (!appData.unplannedTasks) appData.unplannedTasks = [];
+                if (!appData.archivedHabits) appData.archivedHabits = [];
+                if (appData.userName === undefined) appData.userName = '';
+                if (!appData.selectedHabitDuration) appData.selectedHabitDuration = 7;
+                // Migrate old habits: add durationDays if missing
+                (appData.habits || []).forEach(h => {
+                    if (!h.durationDays) h.durationDays = 7;
+                });
             }
 
             function createEmptyDailyLog() {
@@ -1469,27 +1671,71 @@
             }
 
             // ==================== PRODUCTIVITY ====================
+            // امتیاز بهره‌وری بر اساس واحدهای قابل‌انجام:
+            // - هر وظیفه بدون زیرمجموعه = ۱ واحد
+            // - هر زیرمجموعه = ۱ واحد (وظیفه اصلی جدا حساب نمی‌شود اگر زیرمجموعه داشته باشد)
+            // - هر کار غیربرنامه‌ای امروز = ۱ واحد (همیشه انجام‌شده)
+            // - هر عادت فعال امروز = ۱ واحد
             function calculateProductivityScore() {
-                const tasks = appData.tasks.filter(t => !t.deleted);
-                const totalTasks = tasks.length;
-                const doneTasks = tasks.filter(t => t.completed).length;
-                if (totalTasks === 0) return 0;
-                return Math.round((doneTasks / totalTasks) * 100);
+                let totalUnits = 0;
+                let doneUnits = 0;
+                const today = getTodayKey();
+
+                // Tasks + subtasks
+                appData.tasks.filter(t => !t.deleted).forEach(t => {
+                    if (t.subtasks && t.subtasks.length > 0) {
+                        t.subtasks.forEach(s => {
+                            totalUnits += 1;
+                            if (s.done) doneUnits += 1;
+                        });
+                    } else {
+                        totalUnits += 1;
+                        if (t.completed) doneUnits += 1;
+                    }
+                });
+
+                // Unplanned tasks today (always count as done)
+                const unplanned = (appData.unplannedTasks || []).filter(u => u.date === today);
+                totalUnits += unplanned.length;
+                doneUnits += unplanned.length;
+
+                // Active habits for today
+                (appData.habits || []).forEach(h => {
+                    totalUnits += 1;
+                    if (h.days && h.days[today]) doneUnits += 1;
+                });
+
+                if (totalUnits === 0) return 0;
+                return Math.min(100, Math.max(0, Math.round((doneUnits / totalUnits) * 100)));
             }
 
             function getRoadTo100() {
+                const today = getTodayKey();
                 const tasks = appData.tasks.filter(t => !t.deleted);
                 const incompleteTasks = tasks.filter(t => !t.completed);
                 const highIncomplete = incompleteTasks.filter(t => t.priority === 'high');
+                const incompleteSubtasks = [];
+                tasks.forEach(t => {
+                    if (t.subtasks) {
+                        t.subtasks.filter(s => !s.done).forEach(s => {
+                            incompleteSubtasks.push(s.title + ' (از ' + t.title + ')');
+                        });
+                    }
+                });
+                const incompleteHabits = (appData.habits || []).filter(h => !(h.days && h.days[today]));
                 const suggestions = [];
                 if (highIncomplete.length > 0) suggestions.push(
                     `🔴 ${highIncomplete.length} وظیفه با اولویت بالا داری: "${highIncomplete.map(t => t.title).join('"، "')}"`);
-                if (incompleteTasks.length > 0 && highIncomplete.length === 0) suggestions.push(
+                if (incompleteSubtasks.length > 0) suggestions.push(
+                    `📎 ${incompleteSubtasks.length} زیرمجموعه باقی‌مونده: ${incompleteSubtasks.slice(0,3).map(s => '"' + s + '"').join('، ')}${incompleteSubtasks.length > 3 ? ' و ...' : ''}`);
+                if (incompleteHabits.length > 0) suggestions.push(
+                    `🔥 ${incompleteHabits.length} عادت امروز هنوز تیک نخورده: ${incompleteHabits.slice(0,3).map(h => '"' + h.name + '"').join('، ')}`);
+                if (incompleteTasks.length > 0 && highIncomplete.length === 0 && incompleteSubtasks.length === 0) suggestions.push(
                     `📋 ${incompleteTasks.length} وظیفه باقی‌مونده که می‌تونی انجام بدی.`);
-                if (suggestions.length === 0 && incompleteTasks.length === 0 && tasks.length > 0) suggestions.push(
-                    '🏆 همه کارات انجام شده! امتیازت ۱۰۰٪ هست. آفرین!');
-                if (tasks.length === 0) suggestions.push(
-                    '📝 هنوز هیچ وظیفه‌ای ثبت نکردی. با اضافه کردن وظایف و انجامشون امتیازت رو بساز.');
+                if (suggestions.length === 0 && incompleteTasks.length === 0 && incompleteSubtasks.length === 0 && incompleteHabits.length === 0 && (tasks.length > 0 || (appData.habits||[]).length > 0)) suggestions.push(
+                    '🏆 همه کارات و عادت‌هات انجام شده! امتیازت ۱۰۰٪ هست. آفرین!');
+                if (tasks.length === 0 && (appData.habits||[]).length === 0) suggestions.push(
+                    '📝 هنوز هیچ وظیفه یا عادتی ثبت نکردی. با اضافه کردن و انجامشون امتیازت رو بساز.');
                 if (suggestions.length === 0) suggestions.push('✅ به ۱۰۰٪ نزدیک شدی! کارهای کوچیک باقی‌مونده رو انجام بده.');
                 return suggestions;
             }
@@ -1509,7 +1755,7 @@
                         ${suggestions.map(s => `<li style="padding:10px;background:var(--surface);border-radius:8px;border:1px solid var(--border);">${s}</li>`).join('')}
                       </ul>
                     </div>
-                    <p style="font-size:0.8em;color:var(--text3);">💡 امتیاز فقط بر اساس تعداد وظایف انجام‌شده از کل وظایف محاسبه می‌شه. پومودورو و عادت‌ها تأثیری توی این درصد ندارن.</p>
+                    <p style="font-size:0.8em;color:var(--text3);">💡 امتیاز بر اساس وظایف (و زیرمجموعه‌ها)، کارهای غیربرنامه‌ای امروز و عادت‌های فعال محاسبه می‌شه. هر زیرمجموعه و هر عادت یک واحد جداگانه است.</p>
                     <button class="btn btn-primary" onclick="closeModal()" style="margin-top:12px;width:100%;justify-content:center;">متوجه شدم 👍</button>
                   </div>
                 </div>`;
@@ -1637,6 +1883,88 @@
                 showToast('🗑️ وظیفه حذف شد.');
             }
 
+            function editTask(taskId) {
+                const task = appData.tasks.find(t => t.id === taskId);
+                if (!task) return;
+                const html = `
+                <div class="modal-overlay" onclick="closeModal()">
+                  <div class="modal" onclick="event.stopPropagation()" style="max-width:560px;">
+                    <button class="close-btn" onclick="closeModal()">✕</button>
+                    <h3>✏️ ویرایش وظیفه</h3>
+                    <div class="edit-modal-grid">
+                      <div>
+                        <label>عنوان وظیفه</label>
+                        <input type="text" class="input" id="editTaskTitle" value="${escapeHtml(task.title)}" style="width:100%;" maxlength="200">
+                      </div>
+                      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:140px;">
+                          <label>اولویت</label>
+                          <select class="input" id="editTaskPriority" style="width:100%;">
+                            <option value="high" ${task.priority==='high'?'selected':''}>🔴 اولویت بالا</option>
+                            <option value="medium" ${task.priority==='medium'?'selected':''}>🟡 اولویت متوسط</option>
+                            <option value="low" ${task.priority==='low'?'selected':''}>🟢 اولویت پایین</option>
+                          </select>
+                        </div>
+                        <div style="flex:1;min-width:140px;">
+                          <label>دسته‌بندی</label>
+                          <select class="input" id="editTaskCategory" style="width:100%;">
+                            <option value="کار" ${task.category==='کار'?'selected':''}>💼 کار</option>
+                            <option value="شخصی" ${task.category==='شخصی'?'selected':''}>👤 شخصی</option>
+                            <option value="سلامتی" ${task.category==='سلامتی'?'selected':''}>💪 سلامتی</option>
+                            <option value="تحصیل" ${task.category==='تحصیل'?'selected':''}>📚 تحصیل</option>
+                            <option value="خانه" ${task.category==='خانه'?'selected':''}>🏠 خانه</option>
+                            <option value="مالی" ${task.category==='مالی'?'selected':''}>💰 مالی</option>
+                            <option value="اجتماعی" ${task.category==='اجتماعی'?'selected':''}>🤝 اجتماعی</option>
+                            <option value="اوقات فراغت" ${task.category==='اوقات فراغت'?'selected':''}>🎮 اوقات فراغت</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:120px;">
+                          <label>تاریخ سررسید</label>
+                          <input type="date" class="input" id="editTaskDueDate" value="${task.dueDate||''}" style="width:100%;">
+                        </div>
+                        <div style="flex:1;min-width:120px;">
+                          <label>زمان تخمینی (دقیقه)</label>
+                          <input type="number" class="input" id="editTaskEstimate" value="${task.estimate||''}" min="1" max="480" style="width:100%;">
+                        </div>
+                      </div>
+                      <div>
+                        <label>برچسب‌ها (با کاما جدا کنید)</label>
+                        <input type="text" class="input" id="editTaskTags" value="${(task.tags||[]).join(', ')}" style="width:100%;">
+                      </div>
+                      <div>
+                        <label>یادداشت</label>
+                        <textarea class="input" id="editTaskNotes" rows="3" style="width:100%;">${escapeHtml(task.notes||'')}</textarea>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveTaskEdit(${taskId})" style="margin-top:16px;width:100%;justify-content:center;">💾 ذخیره تغییرات</button>
+                  </div>
+                </div>`;
+                document.getElementById('modalContainer').innerHTML = html;
+            }
+
+            function saveTaskEdit(taskId) {
+                const task = appData.tasks.find(t => t.id === taskId);
+                if (!task) return;
+                const title = document.getElementById('editTaskTitle').value.trim();
+                if (!title) return showToast('⚠️ عنوان وظیفه نمی‌تواند خالی باشد.');
+                task.title = title;
+                task.priority = document.getElementById('editTaskPriority').value;
+                task.category = document.getElementById('editTaskCategory').value;
+                task.dueDate = document.getElementById('editTaskDueDate').value || null;
+                const est = parseInt(document.getElementById('editTaskEstimate').value);
+                task.estimate = isNaN(est) ? null : est;
+                const tagsRaw = document.getElementById('editTaskTags').value.trim();
+                task.tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+                task.notes = document.getElementById('editTaskNotes').value.trim() || null;
+                saveData();
+                closeModal();
+                renderTasks();
+                refreshAll();
+                showToast('✅ وظیفه با موفقیت ویرایش شد!');
+            }
+
             function clearCompletedTasks() {
                 const completedCount = appData.tasks.filter(t => t.completed && !t.deleted).length;
                 if (completedCount === 0) return showToast('ℹ️ هیچ وظیفه انجام‌شده‌ای وجود ندارد.');
@@ -1668,13 +1996,24 @@
                 const sub = task.subtasks.find(s => s.id === subtaskId);
                 if (!sub) return;
                 sub.done = !sub.done;
+                if (sub.done) {
+                    const today = getTodayKey();
+                    if (!appData.dailyLog[today]) appData.dailyLog[today] = createEmptyDailyLog();
+                    const hour = new Date().getHours();
+                    if (!appData.dailyLog[today].hourProductivity) appData.dailyLog[today].hourProductivity = {};
+                    appData.dailyLog[today].hourProductivity[hour] = (appData.dailyLog[today].hourProductivity[hour] || 0) + 1;
+                    spawnConfetti();
+                }
                 if (task.subtasks.every(s => s.done) && task.subtasks.length > 0 && !task.completed) {
                     if (confirm('همه زیروظایف انجام شدن! می‌خوای وظیفه اصلی رو هم تکمیل کنی؟')) {
                         toggleTask(taskId);
+                        return;
                     }
                 }
+                updateDailyLog();
                 saveData();
                 renderTasks();
+                refreshAll();
             }
 
             function deleteSubtask(taskId, subtaskId) {
@@ -1798,6 +2137,7 @@
                     ${subtasksHtml}
                   </div>
                   <div class="task-actions">
+                    <button onclick="editTask(${t.id})" title="ویرایش" class="tooltip" data-tip="ویرایش">✏️</button>
                     <button onclick="addSubtask(${t.id})" title="افزودن زیروظیفه" class="tooltip" data-tip="زیروظیفه">📎</button>
                     <button onclick="toggleTask(${t.id})" title="${t.completed ? 'بازگردانی' : 'تکمیل'}">${t.completed ? '↩️' : '✅'}</button>
                     <button class="delete" onclick="deleteTask(${t.id})" title="حذف">🗑️</button>
@@ -1826,8 +2166,15 @@
                 if (!appData.unplannedTasks) appData.unplannedTasks = [];
                 appData.unplannedTasks.unshift(item);
                 input.value = '';
+                const today = getTodayKey();
+                if (!appData.dailyLog[today]) appData.dailyLog[today] = createEmptyDailyLog();
+                const hour = new Date().getHours();
+                if (!appData.dailyLog[today].hourProductivity) appData.dailyLog[today].hourProductivity = {};
+                appData.dailyLog[today].hourProductivity[hour] = (appData.dailyLog[today].hourProductivity[hour] || 0) + 1;
+                updateDailyLog();
                 saveData();
                 renderUnplannedTasks();
+                refreshAll();
                 showToast('⚡ کار غیربرنامه‌ای ثبت شد!');
             }
 
@@ -1993,17 +2340,28 @@
             }
 
             // ==================== HABITS ====================
+            let selectedHabitDuration = 7;
+            function selectHabitDuration(days, el) {
+                selectedHabitDuration = days;
+                appData.selectedHabitDuration = days;
+                document.querySelectorAll('#habitDurationSelect .duration-chip').forEach(c => c.classList.remove('active'));
+                if (el) el.classList.add('active');
+                saveData();
+            }
+
             function addHabit() {
                 const input = document.getElementById('habitInput');
                 const name = input.value.trim();
                 if (!name) return showToast('⚠️ لطفاً نام عادت را وارد کنید.');
                 if (appData.habits.find(h => h.name === name)) return showToast('⚠️ این عادت قبلاً ثبت شده است.');
                 const category = document.getElementById('habitCategory').value;
+                const duration = selectedHabitDuration || appData.selectedHabitDuration || 7;
                 appData.habits.push({
                     id: Date.now(),
                     name,
                     category,
                     days: {},
+                    durationDays: duration,
                     createdAt: new Date().toISOString(),
                     notes: '',
                 });
@@ -2011,7 +2369,114 @@
                 saveData();
                 renderHabits();
                 refreshAll();
-                showToast('🔥 عادت جدید اضافه شد!');
+                showToast('🔥 عادت جدید (' + duration + ' روزه) اضافه شد!');
+            }
+
+            function editHabit(habitId) {
+                const habit = appData.habits.find(h => h.id === habitId);
+                if (!habit) return;
+                const durations = [7,14,30,45,60,90,360];
+                const durOptions = durations.map(d => 
+                    `<span class="duration-chip${habit.durationDays===d?' active':''}" data-days="${d}" onclick="this.parentElement.querySelectorAll('.duration-chip').forEach(c=>c.classList.remove('active'));this.classList.add('active');this.parentElement.dataset.selected=${d}">${d} روز</span>`
+                ).join('');
+                const html = `
+                <div class="modal-overlay" onclick="closeModal()">
+                  <div class="modal" onclick="event.stopPropagation()">
+                    <button class="close-btn" onclick="closeModal()">✕</button>
+                    <h3>✏️ ویرایش عادت</h3>
+                    <div class="edit-modal-grid">
+                      <div>
+                        <label>نام عادت</label>
+                        <input type="text" class="input" id="editHabitName" value="${escapeHtml(habit.name)}" style="width:100%;">
+                      </div>
+                      <div>
+                        <label>دسته‌بندی</label>
+                        <select class="input" id="editHabitCategory" style="width:100%;">
+                          <option value="سلامتی" ${habit.category==='سلامتی'?'selected':''}>💪 سلامتی</option>
+                          <option value="ذهنی" ${habit.category==='ذهنی'?'selected':''}>🧠 ذهنی</option>
+                          <option value="کاری" ${habit.category==='کاری'?'selected':''}>💼 کاری</option>
+                          <option value="شخصی" ${habit.category==='شخصی'?'selected':''}>👤 شخصی</option>
+                          <option value="اجتماعی" ${habit.category==='اجتماعی'?'selected':''}>🤝 اجتماعی</option>
+                          <option value="مالی" ${habit.category==='مالی'?'selected':''}>💰 مالی</option>
+                          <option value="اوقات فراغت" ${habit.category==='اوقات فراغت'?'selected':''}>🎮 اوقات فراغت</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label>مدت عادت (روز)</label>
+                        <div class="habit-duration-select" id="editHabitDuration" data-selected="${habit.durationDays||7}">
+                          ${durOptions}
+                        </div>
+                      </div>
+                      <div>
+                        <label>یادداشت</label>
+                        <textarea class="input" id="editHabitNotes" rows="2" style="width:100%;">${escapeHtml(habit.notes||'')}</textarea>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveHabitEdit(${habitId})" style="margin-top:16px;width:100%;justify-content:center;">💾 ذخیره تغییرات</button>
+                  </div>
+                </div>`;
+                document.getElementById('modalContainer').innerHTML = html;
+            }
+
+            function saveHabitEdit(habitId) {
+                const habit = appData.habits.find(h => h.id === habitId);
+                if (!habit) return;
+                const name = document.getElementById('editHabitName').value.trim();
+                if (!name) return showToast('⚠️ نام عادت نمی‌تواند خالی باشد.');
+                habit.name = name;
+                habit.category = document.getElementById('editHabitCategory').value;
+                const durEl = document.getElementById('editHabitDuration');
+                habit.durationDays = parseInt(durEl.dataset.selected) || habit.durationDays || 7;
+                habit.notes = document.getElementById('editHabitNotes').value.trim();
+                saveData();
+                closeModal();
+                renderHabits();
+                refreshAll();
+                showToast('✅ عادت با موفقیت ویرایش شد!');
+            }
+
+            function checkHabitCompletion(habit) {
+                if (!habit || !habit.durationDays) return false;
+                const filled = Object.values(habit.days || {}).filter(Boolean).length;
+                return filled >= habit.durationDays;
+            }
+
+            function offerHabitArchive(habitId) {
+                const habit = appData.habits.find(h => h.id === habitId);
+                if (!habit) return;
+                const filled = Object.values(habit.days || {}).filter(Boolean).length;
+                const html = `
+                <div class="modal-overlay" onclick="closeModal()">
+                  <div class="modal" onclick="event.stopPropagation()">
+                    <button class="close-btn" onclick="closeModal()">✕</button>
+                    <h3>🏆 عادت تکمیل شد!</h3>
+                    <p style="color:var(--text2);margin:12px 0;line-height:1.8;">
+                      عادت «<strong>${escapeHtml(habit.name)}</strong>» با ${filled} روز انجام‌شده به هدف ${habit.durationDays} روزه‌اش رسیده است.<br><br>
+                      می‌خوای این عادت از لیست فعال حذف بشه و به آرشیو منتقل بشه؟
+                    </p>
+                    <div style="display:flex;gap:10px;margin-top:16px;">
+                      <button class="btn btn-primary" onclick="archiveHabit(${habitId})" style="flex:1;justify-content:center;">📦 بله، آرشیو کن</button>
+                      <button class="btn btn-outline" onclick="closeModal()" style="flex:1;justify-content:center;">فعلاً نگه دار</button>
+                    </div>
+                  </div>
+                </div>`;
+                document.getElementById('modalContainer').innerHTML = html;
+            }
+
+            function archiveHabit(habitId) {
+                const idx = appData.habits.findIndex(h => h.id === habitId);
+                if (idx < 0) return;
+                const habit = appData.habits[idx];
+                habit.archivedAt = new Date().toISOString();
+                habit.completedDaysCount = Object.values(habit.days || {}).filter(Boolean).length;
+                if (!appData.archivedHabits) appData.archivedHabits = [];
+                appData.archivedHabits.unshift(habit);
+                appData.habits.splice(idx, 1);
+                saveData();
+                closeModal();
+                renderHabits();
+                refreshAll();
+                showToast('📦 عادت به آرشیو منتقل شد!');
             }
 
             function toggleHabitDay(habitId, dayKey) {
@@ -2023,7 +2488,12 @@
                 saveData();
                 renderHabits();
                 refreshAll();
-                if (habit.days[dayKey]) spawnConfetti();
+                if (habit.days[dayKey]) {
+                    spawnConfetti();
+                    if (checkHabitCompletion(habit)) {
+                        setTimeout(() => offerHabitArchive(habitId), 600);
+                    }
+                }
             }
 
             function deleteHabit(habitId) {
@@ -2076,59 +2546,103 @@
             function renderHabits() {
                 const container = document.getElementById('habitList');
                 if (!container) return;
-                const viewDays = appData.habitViewDays || 7;
                 if (appData.habits.length === 0) {
-                    container.innerHTML = '<p class="empty-state"><span class="empty-icon">🔥</span>هنوز عادتی تعریف نشده. با اضافه کردن عادت، مسیر رشدت رو بساز!</p>';
-                    return;
-                }
-                const days = [];
-                for (let i = viewDays - 1; i >= 0; i--) days.push(getDayKey(i));
-                const todayKey = getTodayKey();
-                const categories = {};
-                appData.habits.forEach(h => {
-                    const cat = h.category || 'عمومی';
-                    if (!categories[cat]) categories[cat] = [];
-                    categories[cat].push(h);
-                });
-                let html = '';
-                for (const [cat, habits] of Object.entries(categories)) {
-                    html += `<div style="font-weight:700;font-size:0.9em;color:var(--primary);margin:18px 0 10px;display:flex;align-items:center;gap:6px;">📌 ${cat}</div>`;
-                    habits.forEach(h => {
-                        const streakCount = calculateHabitStreak(h);
-                        const percent = calculateHabitPercent(h, viewDays);
-                        const dotsHtml = days.map((dk) => {
-                            const filled = h.days && h.days[dk];
-                            const isToday = dk === todayKey;
-                            return `<span class="habit-dot${filled ? ' filled' : ''}${isToday ? ' today' : ''}"
-                      onclick="toggleHabitDay(${h.id},'${dk}')"
-                      title="${dk}${isToday ? ' (امروز)' : ''}">${filled ? '✓' : ''}</span>`;
-                        }).join('');
-                        html += `
-                <div class="habit-card">
-                  <div class="habit-card-header">
-                    <div class="habit-name">
-                      ${escapeHtml(h.name)}
-                      <span class="habit-cat-badge">${cat}</span>
-                    </div>
-                    <div class="habit-actions">
-                      <button onclick="editHabitNotes(${h.id})" class="btn-ghost" title="یادداشت">📝</button>
-                      <button onclick="deleteHabit(${h.id})" class="btn-ghost" style="color:var(--danger);" title="حذف">🗑️</button>
-                    </div>
-                  </div>
-                  ${h.notes ? `<div style="font-size:0.8em;color:var(--text3);margin-bottom:8px;">📝 ${escapeHtml(h.notes)}</div>` : ''}
-                  <div class="habit-progress-bar">
-                    <div class="habit-progress-fill" style="width:${percent}%;"></div>
-                  </div>
-                  <div class="habit-dots">${dotsHtml}</div>
-                  <div class="habit-stats">
-                    <span class="habit-streak ${streakCount >= 7 ? 'streak-fire' : ''}">🔥 ${streakCount} روز متوالی</span>
-                    <span class="habit-percent">${percent}٪ در ${viewDays} روز اخیر</span>
-                  </div>
-                </div>`;
+                    container.innerHTML = '<p class="empty-state"><span class="empty-icon">🔥</span>هنوز عادتی تعریف نشده. با اضافه کردن عادت و انتخاب مدت‌زمان، مسیر رشدت رو بساز!</p>';
+                } else {
+                    const todayKey = getTodayKey();
+                    const categories = {};
+                    appData.habits.forEach(h => {
+                        const cat = h.category || 'عمومی';
+                        if (!categories[cat]) categories[cat] = [];
+                        categories[cat].push(h);
                     });
+                    let html = '';
+                    for (const [cat, habits] of Object.entries(categories)) {
+                        html += `<div style="font-weight:700;font-size:0.9em;color:var(--primary);margin:18px 0 10px;display:flex;align-items:center;gap:6px;">📌 ${cat}</div>`;
+                        habits.forEach(h => {
+                            const duration = h.durationDays || 7;
+                            const streakCount = calculateHabitStreak(h);
+                            const filledCount = Object.values(h.days || {}).filter(Boolean).length;
+                            const percent = Math.min(100, Math.round((filledCount / duration) * 100));
+                            // Show last `duration` days (or up to duration days)
+                            const days = [];
+                            for (let i = duration - 1; i >= 0; i--) days.push(getDayKey(i));
+                            const dotsHtml = days.map((dk) => {
+                                const filled = h.days && h.days[dk];
+                                const isToday = dk === todayKey;
+                                return `<span class="habit-dot${filled ? ' filled' : ''}${isToday ? ' today' : ''}"
+                          onclick="toggleHabitDay(${h.id},'${dk}')"
+                          title="${dk}${isToday ? ' (امروز)' : ''}">${filled ? '✓' : ''}</span>`;
+                            }).join('');
+                            const isComplete = filledCount >= duration;
+                            html += `
+                    <div class="habit-card">
+                      <div class="habit-card-header">
+                        <div class="habit-name">
+                          ${escapeHtml(h.name)}
+                          <span class="habit-cat-badge">${cat}</span>
+                          <span class="habit-cat-badge" style="background:var(--warningLight);color:var(--warning);">${duration} روزه</span>
+                          ${isComplete ? '<span class="habit-complete-badge">🏆 تکمیل‌شده</span>' : ''}
+                        </div>
+                        <div class="habit-actions">
+                          <button onclick="editHabit(${h.id})" class="btn-ghost" title="ویرایش">✏️</button>
+                          <button onclick="editHabitNotes(${h.id})" class="btn-ghost" title="یادداشت">📝</button>
+                          <button onclick="deleteHabit(${h.id})" class="btn-ghost" style="color:var(--danger);" title="حذف">🗑️</button>
+                        </div>
+                      </div>
+                      ${h.notes ? `<div style="font-size:0.8em;color:var(--text3);margin-bottom:8px;">📝 ${escapeHtml(h.notes)}</div>` : ''}
+                      <div class="habit-progress-bar">
+                        <div class="habit-progress-fill" style="width:${percent}%;"></div>
+                      </div>
+                      <div class="habit-dots">${dotsHtml}</div>
+                      <div class="habit-stats">
+                        <span class="habit-streak ${streakCount >= 7 ? 'streak-fire' : ''}">🔥 ${streakCount} روز متوالی</span>
+                        <span class="habit-percent">${filledCount}/${duration} روز (${percent}٪)</span>
+                      </div>
+                    </div>`;
+                        });
+                    }
+                    html += `<p style="font-size:0.75em;color:var(--text3);text-align:center;margin-top:16px;">🟢 روی دایره‌ها کلیک کن | دایره برجسته = امروز | هر عادت مدت خودش را دارد</p>`;
+                    container.innerHTML = html;
                 }
-                html += `<p style="font-size:0.75em;color:var(--text3);text-align:center;margin-top:16px;">🟢 روی دایره‌ها کلیک کن | دایره برجسته = امروز | ${viewDays} روز نمایش داده می‌شود</p>`;
-                container.innerHTML = html;
+                // Render archived habits
+                renderArchivedHabits();
+            }
+
+            function renderArchivedHabits() {
+                const archived = appData.archivedHabits || [];
+                const makeHtml = (h) => {
+                    const filled = h.completedDaysCount || Object.values(h.days || {}).filter(Boolean).length;
+                    return `<div class="archived-habit-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                            <strong>🏆 ${escapeHtml(h.name)}</strong>
+                            <span style="font-size:0.75em;color:var(--text3);">${h.durationDays||7} روزه | ${filled} روز انجام‌شده</span>
+                        </div>
+                        <div style="font-size:0.8em;color:var(--text2);margin-top:4px;">
+                            دسته: ${h.category||'—'} | آرشیو: ${h.archivedAt ? new Date(h.archivedAt).toLocaleDateString('fa-IR') : '—'}
+                        </div>
+                    </div>`;
+                };
+                // Habits panel card
+                const card = document.getElementById('archivedHabitsCard');
+                const list = document.getElementById('archivedHabitsList');
+                if (card && list) {
+                    if (archived.length === 0) {
+                        card.style.display = 'none';
+                    } else {
+                        card.style.display = 'block';
+                        list.innerHTML = archived.map(makeHtml).join('');
+                    }
+                }
+                // Archive panel list
+                const archList = document.getElementById('archiveHabitsList');
+                if (archList) {
+                    if (archived.length === 0) {
+                        archList.innerHTML = '<p class="empty-state"><span class="empty-icon">📦</span>هنوز عادت تکمیل‌شده‌ای در آرشیو نیست.</p>';
+                    } else {
+                        archList.innerHTML = archived.map(makeHtml).join('');
+                    }
+                }
             }
 
             // ==================== BRAIN DUMP ====================
@@ -2197,7 +2711,11 @@
                 const content = appData.brainDumps[dayKey] || '';
                 const area = document.getElementById('brainDumpArea');
                 if (area) {
-                    area.value = `--- بارگذاری از ${dayKey} ---\n${content}\n--- پایان یادداشت ${dayKey} ---\n\n` + area.value;
+                    area.value = `--- بارگذاری از ${dayKey} ---
+${content}
+--- پایان یادداشت ${dayKey} ---
+
+` + area.value;
                 }
                 showToast('📋 یادداشت روز ' + dayKey + ' به انتهای متن اضافه شد.');
             }
@@ -2329,26 +2847,39 @@
                 const unplanned = (appData.unplannedTasks || []).filter(t => t.date === today);
 
                 let text = '';
-                text += `${persianDate} | ${gregorianDate}\n`;
-                text += `امتیاز کاربر : ${score}%\n`;
+                text += persianDate + ' | ' + gregorianDate + '\n';
+                text += 'امتیاز کاربر : ' + score + '%\n';
                 text += '='.repeat(40) + '\n';
                 if (tasks.length === 0) {
                     text += 'هیچ وظیفه‌ای برای امروز ثبت نشده.\n';
                 } else {
                     tasks.forEach((t, i) => {
                         const num = i + 1;
-                        const statusIcon = t.completed ? '✅' : '❌';
-                        const statusText = t.completed ? 'انجام شده' : 'انجام نشده';
-                        const timeStr = t.completed && t.completedAt ?
-                            '\nساعت تیک خوردن : ' + new Date(t.completedAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) : '';
+                        let statusIcon = t.completed ? '✅' : '❌';
+                        let statusText = t.completed ? 'انجام شده' : 'انجام نشده';
+                        if (t.subtasks && t.subtasks.length > 0) {
+                            const allSubDone = t.subtasks.every(s => s.done);
+                            const someSubDone = t.subtasks.some(s => s.done);
+                            if (!allSubDone) {
+                                statusText = 'کامل انجام نشده';
+                                statusIcon = someSubDone ? '🔶' : '❌';
+                            } else if (allSubDone && !t.completed) {
+                                statusText = 'زیرمجموعه‌ها کامل - اصلی باز';
+                                statusIcon = '🔶';
+                            }
+                        }
+                        const timeStr = t.completed && t.completedAt
+                            ? '\nساعت تیک خوردن : ' + new Date(t.completedAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+                            : '';
                         const userNote = !t.completed ? '\nکاربر انجام نداده' : '';
-                        text += `${num}- ${t.title} (${statusText}${statusIcon})${timeStr}${userNote}\n`;
+                        text += num + '- ' + t.title + ' (' + statusText + statusIcon + ')' + timeStr + userNote + '\n';
                         if (t.subtasks && t.subtasks.length > 0) {
                             t.subtasks.forEach(s => {
                                 const subStatus = s.done ? '✅' : '❌';
-                                const subTime = s.done && t.completedAt ?
-                                    ' | ساعت ' + new Date(t.completedAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) + ' انجام شد' : ' | انجام نشده';
-                                text += `    • ${s.title} | ${subStatus}${subTime}\n`;
+                                const subTime = s.done && t.completedAt
+                                    ? ' | ساعت ' + new Date(t.completedAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) + ' انجام شد'
+                                    : ' | انجام نشده';
+                                text += '    • ' + s.title + ' | ' + subStatus + subTime + '\n';
                             });
                         }
                     });
@@ -2360,11 +2891,11 @@
                 } else {
                     unplanned.forEach((u, i) => {
                         const timeStr = new Date(u.createdAt).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-                        text += `${i + 1}- ${u.title} (ساعت ثبت: ${timeStr})\n`;
+                        text += (i + 1) + '- ' + u.title + ' (ساعت ثبت: ' + timeStr + ')\n';
                     });
                 }
                 text += '='.repeat(40) + '\n';
-                text += `کاربر به خودش امتیاز ${log.mood ? log.mood + ' از ۵' : 'ثبت نشده'} به حالش میده. (${moodLabel})\n`;
+                text += 'کاربر به خودش امتیاز ' + (log.mood ? log.mood + ' از ۵' : 'ثبت نشده') + ' به حالش میده. (' + moodLabel + ')\n';
 
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(text).then(() => {
@@ -2406,15 +2937,18 @@
                 if (!ctx) return;
                 const labels = [];
                 const scores = [];
-                const doneData = [];
                 for (let i = 6; i >= 0; i--) {
                     const key = getDayKey(i);
                     const log = appData.dailyLog[key] || createEmptyDailyLog();
                     const d = new Date();
                     d.setDate(d.getDate() - i);
                     labels.push(d.toLocaleDateString('fa-IR', { weekday: 'short', day: 'numeric' }));
-                    scores.push(log.productivityScore || 0);
-                    doneData.push(log.tasksDone || 0);
+                    // Use stored score, but for today recalculate live
+                    if (i === 0) {
+                        scores.push(calculateProductivityScore());
+                    } else {
+                        scores.push(log.productivityScore || 0);
+                    }
                 }
                 if (lineChartInstance) {
                     try { lineChartInstance.destroy(); } catch(e) {}
@@ -2429,38 +2963,40 @@
                                 label: 'امتیاز بهره‌وری (٪)',
                                 data: scores,
                                 borderColor: '#6c5ce7',
-                                backgroundColor: 'rgba(108,92,231,0.08)',
+                                backgroundColor: 'rgba(108,92,231,0.12)',
                                 fill: true,
-                                tension: 0.45,
-                                pointRadius: 6,
+                                tension: 0.4,
+                                pointRadius: 7,
+                                pointHoverRadius: 10,
                                 pointBackgroundColor: '#6c5ce7',
                                 pointBorderColor: '#fff',
-                                pointBorderWidth: 2,
+                                pointBorderWidth: 3,
                                 borderWidth: 3,
-                            }, {
-                                label: 'وظایف انجام‌شده',
-                                data: doneData,
-                                borderColor: '#00b894',
-                                backgroundColor: 'rgba(0,184,148,0.06)',
-                                fill: true,
-                                tension: 0.45,
-                                pointRadius: 5,
-                                pointBackgroundColor: '#00b894',
-                                pointBorderColor: '#fff',
-                                pointBorderWidth: 2,
-                                borderWidth: 2,
-                                borderDash: [6, 3],
                             }],
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
                             plugins: {
-                                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { family: 'Vazirmatn', size: 12 } } },
-                                tooltip: { rtl: true, titleFont: { family: 'Vazirmatn' }, bodyFont: { family: 'Vazirmatn' } },
+                                legend: { display: true, position: 'bottom', labels: { usePointStyle: true, padding: 18, font: { family: 'Vazirmatn', size: 13 } } },
+                                tooltip: {
+                                    rtl: true,
+                                    titleFont: { family: 'Vazirmatn' },
+                                    bodyFont: { family: 'Vazirmatn' },
+                                    callbacks: {
+                                        label: function(ctx) { return ' بهره‌وری: ' + ctx.raw + '٪'; }
+                                    }
+                                },
                             },
                             scales: {
-                                y: { beginAtZero: true, max: 105, ticks: { font: { family: 'Vazirmatn' } }, grid: { color: 'rgba(150,150,150,0.12)' } },
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    ticks: { font: { family: 'Vazirmatn' }, callback: v => v + '٪' },
+                                    grid: { color: 'rgba(150,150,150,0.12)' },
+                                    title: { display: true, text: 'درصد بهره‌وری', font: { family: 'Vazirmatn', size: 12 } }
+                                },
                                 x: { ticks: { font: { family: 'Vazirmatn' } }, grid: { display: false } },
                             },
                         },
@@ -2476,7 +3012,7 @@
                 tasks.forEach(t => { cats[t.category] = (cats[t.category] || 0) + 1; });
                 const labels = Object.keys(cats);
                 const data = Object.values(cats);
-                const colors = ['#6c5ce7', '#fd79a8', '#00b894', '#fdcb6e', '#e17055', '#74b9ff', '#a29bfe', '#55efc4'];
+                const colors = ['#6c5ce7', '#fd79a8', '#00b894', '#fdcb6e', '#e17055', '#74b9ff', '#a29bfe', '#55efc4', '#ffeaa7', '#dfe6e9'];
                 if (categoryChartInstance) {
                     try { categoryChartInstance.destroy(); } catch(e) {}
                     categoryChartInstance = null;
@@ -2523,7 +3059,7 @@
                         data: {
                             labels,
                             datasets: [{
-                                label: 'فعالیت',
+                                label: 'تعداد فعالیت‌های ثبت‌شده',
                                 data,
                                 backgroundColor: 'rgba(108,92,231,0.55)',
                                 borderColor: '#6c5ce7',
@@ -2578,27 +3114,179 @@
                 const hour = new Date().getHours();
                 const incompleteTasks = appData.tasks.filter(t => !t.completed && !t.deleted);
                 const highIncomplete = incompleteTasks.filter(t => t.priority === 'high');
+                const name = (appData.userName || '').trim();
+                const namePrefix = name ? name + ' عزیز، ' : '';
+                const score = calculateProductivityScore();
+
+                const suggestions = [
+                    // Morning
+                    `☀️ ${namePrefix}صبح بخیر! روزت رو با یک کار کوچک شروع کن تا موتور بهره‌وریت روشن بشه.`,
+                    `🌅 ${namePrefix}اولین ساعت روز طلاییه. یکی از وظایف با اولویت بالا رو همین الان شروع کن.`,
+                    `☕ ${namePrefix}یه فنجون انرژی! امروز ${incompleteTasks.length} وظیفه داری؛ از ساده‌ترین‌ها شروع کن.`,
+                    // Midday
+                    `🌤️ ${namePrefix}نیمه‌روزه. یه نگاه به لیستت بنداز و ببین چی رو می‌تونی تا عصر تموم کنی.`,
+                    `🔥 ${namePrefix}الان بهترین زمان برای یه جلسه پومودوروی ۲۵ دقیقه‌ایه. تمرکز کن!`,
+                    `💪 ${namePrefix}عادت‌های امروزت رو فراموش نکن؛ هر تیک کوچیک، یه قدم به جلوئه.`,
+                    // Afternoon
+                    `🌇 ${namePrefix}عصر خوبی داشته باشی. کارهای باقی‌مونده رو اولویت‌بندی کن و یکی‌یکی پیش برو.`,
+                    `📋 ${namePrefix}هنوز ${incompleteTasks.length} وظیفه مونده. یکی ازشون رو به زیرمجموعه‌های کوچیک‌تر بشکن.`,
+                    `🎯 ${namePrefix}امتیاز بهره‌وریت الان ${score}٪ هست. با تکمیل چند تا کار دیگه می‌تونی ببری بالاش.`,
+                    // Evening
+                    `🌙 ${namePrefix}شب بخیر! کارهای کوچیک باقی‌مونده رو جمع کن و برای فردا برنامه‌ریزی کن.`,
+                    `✨ ${namePrefix}قبل از خواب، یه دقیقه تخلیه ذهن بنویس. ذهنت سبک‌تر میشه.`,
+                    `🏆 ${namePrefix}امروز ${log.tasksDone || 0} وظیفه انجام دادی. آفرین! فردا هم ادامه بده.`,
+                    // General / motivational
+                    `💡 ${namePrefix}هر روز فقط ۱٪ بهتر شو. عادت‌های کوچیک، تغییرات بزرگ می‌سازن.`,
+                    `🚀 ${namePrefix}کار سخت نیست؛ شروع کردنش سخته. همین الان یکی رو شروع کن.`,
+                    `🧠 ${namePrefix}ذهنت پر از فکره؟ بریز تو بخش تخلیه ذهن، بعد با خیال راحت کار کن.`,
+                    `⏱️ ${namePrefix}تکنیک پومودورو معجزه می‌کنه. ۲۵ دقیقه کار خالص، ۵ دقیقه استراحت.`,
+                    `🌟 ${namePrefix}تو قوی‌تر از چیزی هستی که فکر می‌کنی. یکی از کارهای سخت رو امروز تموم کن.`,
+                    `📌 ${namePrefix}اولویت‌بندی یعنی گفتن «نه» به چیزایی که مهم نیستن. روی مهم‌ها تمرکز کن.`,
+                    `🎉 ${namePrefix}هر تیک سبز یه جشن کوچیکه. به خودت پاداش بده!`,
+                    `🔄 ${namePrefix}اگه امروز کامل نشد، اشکالی نداره. فردا دوباره تلاش کن. ثبات مهم‌تره.`,
+                    `💎 ${namePrefix}کیفیت کار مهم‌تر از تعدادشه. یه کار رو عالی انجام بده.`,
+                    `🌈 ${namePrefix}حال خوبت روی بهره‌وریت اثر داره. اگه خسته‌ای، استراحت کوتاه کن.`,
+                    `📊 ${namePrefix}نگاه به آمار ۷ روز اخیرت بنداز. روندت رو می‌بینی؟ ادامه بده!`,
+                    `🛡️ ${namePrefix}محافظ زمانت باش. نذار حواس‌پرتی‌ها روزت رو بدزدن.`,
+                    `🎨 ${namePrefix}گاهی بهترین کار، یه کار خلاقانه تو بخش اوقات فراغته. تعادل مهمه.`,
+                    `🏅 ${namePrefix}${appData.streak > 0 ? appData.streak + ' روز متوالی فعال بودی! ' : ''}این زنجیره رو نشکن.`,
+                    `🌱 ${namePrefix}عادت‌ها مثل گیاهن؛ هر روز آبیاریشون کن تا بزرگ بشن.`,
+                    `🔑 ${namePrefix}کلید موفقیت: انجام دادن کارهای سخت وقتی حال انجام دادنشون رو نداری.`,
+                    `🕊️ ${namePrefix}کمال‌گرایی دشمن اتمام کاره. بهتره تموم بشه تا بی‌نقص بمونه.`,
+                    `💥 ${namePrefix}الان ${highIncomplete.length} کار با اولویت بالا داری. یکی‌شون رو انتخاب کن و تمومش کن!`,
+                ];
+
                 let suggestion = '';
                 if (hour < 10 && highIncomplete.length > 0) {
-                    suggestion = `☀️ صبح بخیر! ${highIncomplete.length} وظیفه با اولویت بالا داری. پیشنهاد می‌کنم با "${highIncomplete[0].title}" شروع کنی.`;
+                    suggestion = `☀️ ${namePrefix}صبح بخیر! ${highIncomplete.length} وظیفه با اولویت بالا داری. پیشنهاد می‌کنم با «${highIncomplete[0].title}» شروع کنی.`;
                 } else if (hour >= 14 && hour < 17 && incompleteTasks.length > 0) {
-                    suggestion = `🌤️ عصر خوبی داشته باشی! ${incompleteTasks.length} وظیفه باقی‌مونده. کارهای متوسط رو انجام بده.`;
+                    suggestion = `🌤️ ${namePrefix}عصر خوبی داشته باشی! ${incompleteTasks.length} وظیفه باقی‌مونده. کارهای متوسط رو انجام بده.`;
                 } else if (hour >= 20 && incompleteTasks.length > 0) {
-                    suggestion = `🌙 شب بخیر! ${incompleteTasks.length} وظیفه مونده. کارهای کوچک رو انجام بده و برای فردا برنامه‌ریزی کن.`;
-                } else if (incompleteTasks.length === 0 && appData.tasks.filter(t => !t.deleted).length > 0) {
-                    suggestion = `🏆 همه وظایفت انجام شده! وقت استراحت یا یادگیریه.`;
+                    suggestion = `🌙 ${namePrefix}شب بخیر! ${incompleteTasks.length} وظیفه مونده. کارهای کوچک رو انجام بده و برای فردا برنامه‌ریزی کن.`;
+                } else if (incompleteTasks.length === 0 && appData.tasks.filter(t => !t.deleted).length > 0 && score >= 90) {
+                    suggestion = `🏆 ${namePrefix}همه وظایفت تقریباً انجام شده! وقت استراحت یا یادگیریه.`;
                 } else if (appData.pomodoroSessionsToday >= 4) {
-                    suggestion = `⏱️ ${appData.pomodoroSessionsToday} جلسه پومودورو انجام دادی - عالیه! حواست به استراحت باشه.`;
+                    suggestion = `⏱️ ${namePrefix}${appData.pomodoroSessionsToday} جلسه پومودورو انجام دادی - عالیه! حواست به استراحت باشه.`;
                 } else if (appData.streak >= 7) {
-                    suggestion = `🔥 ${appData.streak} روز متوالی فعال بودی! ادامه بده!`;
+                    suggestion = `🔥 ${namePrefix}${appData.streak} روز متوالی فعال بودی! ادامه بده و این زنجیره رو حفظ کن.`;
                 } else {
-                    suggestion = `💡 امروز رو با اولویت‌بندی شروع کن. هر چی وظایف بیشتری انجام بدی، امتیازت بالاتر میره.`;
+                    // Pick a contextual random-ish suggestion based on hour/score
+                    const idx = (hour + score + incompleteTasks.length) % suggestions.length;
+                    suggestion = suggestions[idx];
                 }
                 if (log.mood && log.mood <= 2 && incompleteTasks.length > 2) {
                     suggestion += ' 🧠 امروز حالت خوب نیست. وظایف رو کم کن و به خودت استراحت بده.';
                 }
                 const el = document.getElementById('smartSuggestion');
                 if (el) el.textContent = suggestion;
+            }
+
+
+            // ==================== PROFILE & NAME ====================
+            function updateProfileUI() {
+                const label = document.getElementById('profileNameLabel');
+                const avatar = document.getElementById('profileAvatarEmoji');
+                if (label) label.textContent = appData.userName ? appData.userName : 'بدون نام';
+                if (avatar) {
+                    // Simple avatar based on first letter or default
+                    if (appData.userName && appData.userName.trim()) {
+                        avatar.textContent = appData.userName.trim().charAt(0).toUpperCase();
+                        avatar.style.fontWeight = '800';
+                        avatar.style.color = '#fff';
+                    } else {
+                        avatar.textContent = '👤';
+                    }
+                }
+            }
+
+            function showNamePrompt() {
+                if (appData.userName && appData.userName.trim()) return;
+                const html = `
+                <div class="name-prompt-overlay" id="namePromptOverlay">
+                  <div class="name-prompt-box">
+                    <div style="font-size:3em;margin-bottom:8px;animation:popIn 0.6s ease;">👋</div>
+                    <h2>خوش اومدی!</h2>
+                    <p style="color:var(--text2);margin-bottom:4px;line-height:1.7;">برای شخصی‌سازی پیشنهادها و تجربه بهتر، اسمت رو بگو:</p>
+                    <input type="text" class="input" id="namePromptInput" placeholder="اسمت چیه؟" maxlength="40" autofocus>
+                    <button class="btn btn-primary" onclick="saveUserName()" style="width:100%;justify-content:center;margin-top:8px;">✨ شروع کنیم</button>
+                    <button class="btn-ghost" onclick="skipNamePrompt()" style="margin-top:10px;font-size:0.8em;">فعلاً رد شو</button>
+                  </div>
+                </div>`;
+                const container = document.getElementById('modalContainer');
+                if (container) {
+                    // Use a dedicated overlay so it doesn't conflict with other modals
+                    const div = document.createElement('div');
+                    div.id = 'namePromptRoot';
+                    div.innerHTML = html;
+                    document.body.appendChild(div);
+                    setTimeout(() => {
+                        const inp = document.getElementById('namePromptInput');
+                        if (inp) {
+                            inp.focus();
+                            inp.addEventListener('keydown', function(e) {
+                                if (e.key === 'Enter') saveUserName();
+                            });
+                        }
+                    }, 300);
+                }
+            }
+
+            function saveUserName() {
+                const inp = document.getElementById('namePromptInput');
+                const name = (inp ? inp.value : '').trim();
+                if (!name) {
+                    showToast('⚠️ لطفاً اسمت رو وارد کن یا رد شو.');
+                    return;
+                }
+                appData.userName = name;
+                saveData();
+                updateProfileUI();
+                generateSmartSuggestion();
+                const root = document.getElementById('namePromptRoot');
+                if (root) root.remove();
+                showToast('🎉 خوش اومدی ' + name + '!');
+                spawnConfetti();
+            }
+
+            function skipNamePrompt() {
+                const root = document.getElementById('namePromptRoot');
+                if (root) root.remove();
+            }
+
+            function openProfilePanel() {
+                const name = appData.userName || 'بدون نام';
+                const html = `
+                <div class="modal-overlay" onclick="closeModal()">
+                  <div class="modal" onclick="event.stopPropagation()" style="text-align:center;max-width:380px;">
+                    <button class="close-btn" onclick="closeModal()">✕</button>
+                    <div style="width:80px;height:80px;border-radius:50%;background:var(--gradient-primary);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:2.2em;color:#fff;box-shadow:var(--glow-primary);">
+                      ${name !== 'بدون نام' ? name.charAt(0).toUpperCase() : '👤'}
+                    </div>
+                    <h3 style="margin-bottom:4px;">${escapeHtml(name)}</h3>
+                    <p style="color:var(--text3);font-size:0.85em;margin-bottom:16px;">پروفایل کاربری</p>
+                    <div id="profileComingSoon" style="padding:20px;background:var(--surface2);border-radius:var(--radius-sm);border:2px dashed var(--border);min-height:60px;display:flex;align-items:center;justify-content:center;">
+                      <span style="color:var(--text3);">در حال بارگذاری...</span>
+                    </div>
+                    <button class="btn btn-outline" onclick="logoutProfile()" style="margin-top:16px;width:100%;justify-content:center;color:var(--danger);border-color:var(--danger);">🚪 خروج (پاک کردن نام)</button>
+                  </div>
+                </div>`;
+                document.getElementById('modalContainer').innerHTML = html;
+                setTimeout(() => {
+                    const el = document.getElementById('profileComingSoon');
+                    if (el) {
+                        el.innerHTML = '<span style="color:var(--text2);line-height:1.7;">🚧 این بخش در دست ساخت هست و امکانات هنوز اضافه نشده.<br>به زودی در آپدیت‌های بعدی...</span>';
+                    }
+                }, 2000);
+            }
+
+            function logoutProfile() {
+                if (!confirm('نام پروفایل پاک شود؟ (داده‌های وظایف و عادت‌ها حفظ می‌شوند)')) return;
+                appData.userName = '';
+                saveData();
+                updateProfileUI();
+                closeModal();
+                showToast('👋 از پروفایل خارج شدی.');
+                setTimeout(showNamePrompt, 500);
             }
 
             // ==================== UI HELPERS ====================
@@ -2713,6 +3401,7 @@
                 }
                 if (panelName === 'archive') {
                     renderArchiveCalendar();
+                    renderArchivedHabits();
                     const detail = document.getElementById('archiveDayDetail');
                     if (detail) detail.innerHTML = '';
                 }
@@ -2771,6 +3460,7 @@
                 }
                 const taskCountEl = document.getElementById('taskCount');
                 if (taskCountEl) taskCountEl.textContent = appData.tasks.filter(t => !t.deleted).length + ' وظیفه';
+                updateProfileUI();
             }
 
             function init() {
@@ -2840,6 +3530,18 @@
                     habitViewChip.classList.add('active');
                 }
 
+                updateProfileUI();
+                // اگر نام نداشت، بعد از کمی تأخیر با انیمیشن بپرس
+                if (!appData.userName || !appData.userName.trim()) {
+                    setTimeout(showNamePrompt, 800);
+                }
+                // Restore selected duration chip
+                const dur = appData.selectedHabitDuration || 7;
+                selectedHabitDuration = dur;
+                document.querySelectorAll('#habitDurationSelect .duration-chip').forEach(c => {
+                    c.classList.toggle('active', parseInt(c.dataset.days) === dur);
+                });
+
                 console.log('✅ برنامه‌ریز روزانه Pro با موفقیت راه‌اندازی شد!');
                 if (!storageAvailable) {
                     console.warn('⚠️ localStorage در دسترس نیست (محیط sandbox). داده‌ها فقط در حافظه موقت نگهداری می‌شوند.');
@@ -2881,6 +3583,16 @@
             window.renderArchiveSearch = renderArchiveSearch;
             window.addUnplannedTask = addUnplannedTask;
             window.deleteUnplannedTask = deleteUnplannedTask;
+            window.editTask = editTask;
+            window.saveTaskEdit = saveTaskEdit;
+            window.editHabit = editHabit;
+            window.saveHabitEdit = saveHabitEdit;
+            window.selectHabitDuration = selectHabitDuration;
+            window.archiveHabit = archiveHabit;
+            window.openProfilePanel = openProfilePanel;
+            window.saveUserName = saveUserName;
+            window.skipNamePrompt = skipNamePrompt;
+            window.logoutProfile = logoutProfile;
 
             // Start the app
             if (document.readyState === 'loading') {
